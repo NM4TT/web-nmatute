@@ -28,6 +28,11 @@ projects:
     codebase: "https://github.com/NM4TT/doc-scanner"
     live: "https://doc-scanner.nmatute-projects.com"
 
+  - name: "Voice Log"
+    tools: [React, TailwindCSS]
+    codebase: "https://github.com/NM4TT/voice-log"
+    live: "https://voice-log.nmatute-projects.com"
+
 #certs:
   #- id: "cka"
   #  name: "Certified Kubernetes Administrator"
