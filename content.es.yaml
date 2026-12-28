@@ -38,8 +38,12 @@ professional-exp:
         - Diseñé y documenté especificaciones técnicas para arquitecturas monolíticas y de microservicios.
 
     - name: CGI
-      role: Consultor de Ingeniería de Software
-      start: 1735729200 #Jan 01 2025
+      roles:
+        - role: Consultor Senior de Ingeniería de Software
+          start: 1798801200 #Jan 01 2027
+        - role: Consultor de Ingeniería de Software
+          start: 1735729200 #Jan 01 2025
+          end: 1798801200 #Jan 01 2027
       tasks:
         - Desarrollé y mantuve componentes de software en sistemas distribuidos y microservicios con Go, Java, TypeScript y Python.
         - Desplegué y orquesté aplicaciones en clusters de Kubernetes utilizando herramientas de entrega continua como ArgoCD y Jenkins.

@@ -104,6 +104,19 @@ export async function generateLlmsFullTxt(lang: 'en' | 'es' = 'en'): Promise<str
         isEs ? "## Experiencia Profesional" : "## Professional Experience",
         ...experience.map((exp: any) => {
             const dateRange = `${exp.start} - ${exp.end}${exp.difference ? ` (${exp.difference})` : ''}`;
+            if (exp.roles && exp.roles.length > 0) {
+                const rolesSection = exp.roles.map((r: any) => {
+                    const roleRange = `${r.start} - ${r.end}${r.difference ? ` (${r.difference})` : ''}`;
+                    const roleTasks = (r.tasks || []).map((task: string) => `  - ${task}`).join('\n');
+                    return roleTasks
+                        ? `#### ${r.role}\n*${roleRange}*\n\n${roleTasks}`
+                        : `#### ${r.role}\n*${roleRange}*`;
+                }).join('\n\n');
+                const sharedTasks = (exp.tasks || []).map((task: string) => `  - ${task}`).join('\n');
+                return sharedTasks
+                    ? `### ${exp.name}\n*${dateRange}*\n\n${rolesSection}\n\n${sharedTasks}\n`
+                    : `### ${exp.name}\n*${dateRange}*\n\n${rolesSection}\n`;
+            }
             const tasks = (exp.tasks || []).map((task: string) => `  - ${task}`).join('\n');
             return `### ${exp.role} — ${exp.name}\n*${dateRange}*\n\n${tasks}\n`;
         }),

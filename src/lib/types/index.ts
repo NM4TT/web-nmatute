@@ -1,8 +1,25 @@
-export type ContentType = {
-    name: string;
+export type RawWorkRoleType = {
+    role: string;
     start: string | number;
     end?: string | number;
+    tasks?: string[];
     difference?: string;
+};
+
+export type WorkRoleType = {
+    role: string;
+    start: string;
+    end: string;
+    tasks?: string[];
+    difference?: string;
+};
+
+export type ContentType = {
+    name: string;
+    start?: string | number;
+    end?: string | number;
+    difference?: string;
+    roles?: RawWorkRoleType[];
     [key: string]: any;
 };
 
@@ -15,10 +32,11 @@ export type EducationItemType = {
 
 export type WorkExperienceItemType = {
     name: string;
-    role: string;
+    role?: string;
     start: string;
     end: string;
-    tasks: string[];
+    tasks?: string[];
+    roles?: WorkRoleType[];
     difference?: string;
 };
 

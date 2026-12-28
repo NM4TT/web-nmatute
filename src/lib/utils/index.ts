@@ -1,8 +1,30 @@
 import type { ContentType } from '#lib/types';
 
+const isPresentValue = (val: string | number | undefined): boolean => {
+    return !val || val === "Currently" || val === "Present" || val === "Presente";
+}
+
+export const getExperienceDateBounds = (item: {
+    start?: string | number;
+    end?: string | number;
+    roles?: Array<{ start: string | number; end?: string | number }>;
+}): { start: number; end?: number } => {
+    if (Array.isArray(item.roles) && item.roles.length > 0) {
+        const start = Math.min(...item.roles.map(r => Number(r.start)));
+        const hasPresent = item.roles.some(r => isPresentValue(r.end));
+        const end = hasPresent ? undefined : Math.max(...item.roles.map(r => Number(r.end)));
+        return { start, end };
+    }
+
+    return {
+        start: Number(item.start),
+        end: isPresentValue(item.end) ? undefined : Number(item.end),
+    };
+}
+
 const sortByStartDate = (collection: ContentType[]): ContentType[] => {
     // Return a new sorted array without modifying the original collection
-    return [...collection].sort((a, b) => Number(b.start) - Number(a.start));
+    return [...collection].sort((a, b) => getExperienceDateBounds(b).start - getExperienceDateBounds(a).start);
 }
 
 const calculateDuration = (startDate: Date, endDate?: Date, lang: 'en' | 'es' = 'en'): string => {
@@ -39,7 +61,11 @@ const calculateDuration = (startDate: Date, endDate?: Date, lang: 'en' | 'es' = 
     return duration;
 }
 
-const formatDates = (item: ContentType, lang: 'en' | 'es' = 'en'): ContentType | undefined => {
+const formatDateRange = (
+    start: string | number,
+    end: string | number | undefined,
+    lang: 'en' | 'es' = 'en'
+): { start: string; end: string; difference: string } => {
     const monthNames = lang === 'es' ? [
         "Ene", "Feb", "Mar", "Abr", "May", "Jun", 
         "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"
@@ -48,28 +74,50 @@ const formatDates = (item: ContentType, lang: 'en' | 'es' = 'en'): ContentType |
         "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
     ];
 
-    const startUnixTime = Number(item.start);
+    const startUnixTime = Number(start);
     const startDate = new Date(startUnixTime * 1000);
     const formattedStart = `${monthNames[startDate.getUTCMonth()]} ${startDate.getUTCFullYear()}`;
     
-    if (!item.end || item.end === "Currently" || item.end === "Present" || item.end === "Presente") {
+    if (isPresentValue(end)) {
         return {
-            ...item,
             start: formattedStart,
             end: lang === 'es' ? "Presente" : "Present",
             difference: calculateDuration(startDate, undefined, lang)
         };
     }
 
-    const endUnixTime = Number(item.end);
+    const endUnixTime = Number(end);
     const endDate = new Date(endUnixTime * 1000);
     const formattedEnd = `${monthNames[endDate.getUTCMonth()]} ${endDate.getUTCFullYear()}`;
 
     return {
-        ...item,
         start: formattedStart,
         end: formattedEnd,
         difference: calculateDuration(startDate, endDate, lang),
+    };
+}
+
+const formatDates = (item: ContentType, lang: 'en' | 'es' = 'en'): ContentType | undefined => {
+    if (Array.isArray(item.roles) && item.roles.length > 0) {
+        const bounds = getExperienceDateBounds(item);
+        const companyDates = formatDateRange(bounds.start, bounds.end, lang);
+        const formattedRoles = [...item.roles]
+            .sort((a, b) => Number(b.start) - Number(a.start))
+            .map(r => ({
+                ...r,
+                ...formatDateRange(r.start, r.end, lang),
+            }));
+
+        return {
+            ...item,
+            ...companyDates,
+            roles: formattedRoles,
+        };
+    }
+
+    return {
+        ...item,
+        ...formatDateRange(item.start ?? 0, item.end, lang),
     };
 }
 

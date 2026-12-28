@@ -38,8 +38,12 @@ professional-exp:
         - Authored technical architecture specifications for both monolithic and microservice-based systems.
 
     - name: CGI
-      role: Software Engineering Consultant
-      start: 1735729200 #Jan 01 2025
+      roles:
+        - role: Senior Software Engineering Consultant
+          start: 1798801200 #Jan 01 2027
+        - role: Software Engineering Consultant
+          start: 1735729200 #Jan 01 2025
+          end: 1798801200 #Jan 01 2027
       tasks:
         - Engineered and maintained software components for distributed systems and microservices using Go, Java, TypeScript, and Python.
         - Deployed and orchestrated cloud applications on Kubernetes clusters using continuous delivery tools such as ArgoCD and Jenkins.

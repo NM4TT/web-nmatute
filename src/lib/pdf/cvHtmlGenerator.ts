@@ -1,4 +1,4 @@
-import { formatNumericDate } from '../utils/index.js';
+import { formatNumericDate, getExperienceDateBounds } from '../utils/index.js';
 
 interface CvSocial {
     name: string;
@@ -6,13 +6,21 @@ interface CvSocial {
     url: string;
 }
 
-interface CvExperienceItem {
-    name: string;
+interface CvRoleItem {
     role: string;
-    location?: string;
     start: number | string;
     end?: number | string;
     tasks?: string[];
+}
+
+interface CvExperienceItem {
+    name: string;
+    role?: string;
+    location?: string;
+    start?: number | string;
+    end?: number | string;
+    tasks?: string[];
+    roles?: CvRoleItem[];
 }
 
 interface CvEducationItem {
@@ -86,7 +94,7 @@ export function generateCvHtml(data: CvData, lang: string = 'en', mailto?: strin
     const summaryText = data.about?.text;
 
     // Experience items (Sorted newest first)
-    const expItems = (data['professional-exp']?.items || []).slice().sort((a, b) => Number(b.start) - Number(a.start));
+    const expItems = (data['professional-exp']?.items || []).slice().sort((a, b) => getExperienceDateBounds(b).start - getExperienceDateBounds(a).start);
 
     // Education items (Sorted newest first)
     const eduItems = (data.education?.items || []).slice().sort((a, b) => Number(b.start) - Number(a.start));
@@ -198,8 +206,14 @@ export function generateCvHtml(data: CvData, lang: string = 'en', mailto?: strin
       margin-top: 1pt;
       margin-bottom: 3pt;
     }
+    .entry-line-2.stacked-role {
+      margin-bottom: 1pt;
+    }
     .entry-line-2 strong {
       font-weight: bold;
+    }
+    .role-subblock {
+      margin-top: 4pt;
     }
 
     /* Bullet Points */
@@ -248,13 +262,46 @@ export function generateCvHtml(data: CvData, lang: string = 'en', mailto?: strin
     <h2 class="section-title">${labels.experience}</h2>
     <hr class="section-divider" />
     ${expItems.map(item => {
-        const startDate = formatNumericDate(item.start, lang);
-        const endDate = formatNumericDate(item.end, lang);
-        const dateRange = `${startDate} - ${endDate}`;
-
         const companyHeader = item.location
             ? `<strong>${item.name}</strong> | ${item.location}`
             : `<strong>${item.name}</strong>`;
+
+        if (item.roles && item.roles.length > 0) {
+            const bounds = getExperienceDateBounds(item);
+            const totalStart = formatNumericDate(bounds.start, lang);
+            const totalEnd = formatNumericDate(bounds.end, lang);
+            const sortedRoles = [...item.roles].sort((a, b) => Number(b.start) - Number(a.start));
+            return `
+        <div class="entry-block">
+          <div class="entry-line-1">${companyHeader} | ${totalStart} - ${totalEnd}</div>
+          ${sortedRoles.map((r, idx) => {
+                const startDate = formatNumericDate(r.start, lang);
+                const endDate = formatNumericDate(r.end, lang);
+                const dateRange = `${startDate} - ${endDate}`;
+                const prevHasTasks = idx > 0 && sortedRoles[idx - 1].tasks && sortedRoles[idx - 1].tasks!.length > 0;
+                const isStacked = (!r.tasks || r.tasks.length === 0) && idx < sortedRoles.length - 1;
+                return `
+          <div class="${prevHasTasks ? 'role-subblock' : ''}">
+            <div class="entry-line-2${isStacked ? ' stacked-role' : ''}"><strong>${r.role}</strong> | ${dateRange}</div>
+            ${r.tasks && r.tasks.length > 0 ? `
+            <ul class="bullet-list">
+              ${r.tasks.map(task => `<li>${task}</li>`).join('\n              ')}
+            </ul>
+            ` : ''}
+          </div>`;
+            }).join('\n')}
+          ${item.tasks && item.tasks.length > 0 ? `
+          <ul class="bullet-list">
+            ${item.tasks.map(task => `<li>${task}</li>`).join('\n            ')}
+          </ul>
+          ` : ''}
+        </div>
+        `;
+        }
+
+        const startDate = formatNumericDate(item.start, lang);
+        const endDate = formatNumericDate(item.end, lang);
+        const dateRange = `${startDate} - ${endDate}`;
 
         return `
         <div class="entry-block">
